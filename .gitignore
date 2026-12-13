@@ -1,0 +1,12 @@
+/target/
+/Pulse.exe
+*.pdb
+*.map
+.vs/
+.env
+.env.*
+*token.txt
+*.sqlite*
+*.jsonl
+/pulse-*.json
+/dist/

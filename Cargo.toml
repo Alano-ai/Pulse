@@ -1,0 +1,19 @@
+[package]
+name = "pulse"
+version = "2.1.0"
+description = "A local Windows resource monitor for assistant sessions and multiple GPUs"
+license = "Apache-2.0"
+repository = "https://github.com/Alano-ai/Pulse"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "Pulse"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

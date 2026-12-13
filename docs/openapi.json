@@ -1,0 +1,493 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Pulse Local API",
+    "version": "1.0.0",
+    "description": "Read-only loopback HTTP/1.1. Use X-Pulse: 1 for JSON. In token-protected export mode use the configured bearer token for JSON and metrics. /health is public."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:49731"
+    }
+  ],
+  "paths": {
+    "/api/v1/snapshot": {
+      "get": {
+        "operationId": "getSnapshot",
+        "summary": "Read one coherent frame",
+        "security": [
+          {
+            "LocalHeader": []
+          },
+          {
+            "ExporterBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current local data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, request header or access check failed."
+          }
+        }
+      }
+    },
+    "/api/v1/gpus": {
+      "get": {
+        "operationId": "getGpus",
+        "summary": "List logical GPU adapters",
+        "security": [
+          {
+            "LocalHeader": []
+          },
+          {
+            "ExporterBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current local data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GpuList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, request header or access check failed."
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "operationId": "getSessions",
+        "summary": "List pseudonymous sessions and matched load",
+        "security": [
+          {
+            "LocalHeader": []
+          },
+          {
+            "ExporterBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current local data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, request header or access check failed."
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "getMetrics",
+        "summary": "Read Prometheus text format 0.0.4",
+        "security": [
+          {},
+          {
+            "ExporterBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current local data",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, request header or access check failed."
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check listener availability",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current local data",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, request header or access check failed."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "LocalHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Pulse",
+        "description": "Literal 1, a request marker without authentication."
+      },
+      "ExporterBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Only when PULSE_EXPORT_TOKEN is configured in export-only mode."
+      }
+    },
+    "schemas": {
+      "Snapshot": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "version",
+          "sampled_at_ms",
+          "provider_ok",
+          "host",
+          "gpus",
+          "sessions"
+        ],
+        "properties": {
+          "api_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "version": {
+            "type": "string",
+            "description": "Pulse application version"
+          },
+          "sampled_at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "UTC Unix time at start of sample, in milliseconds"
+          },
+          "provider_ok": {
+            "type": "boolean",
+            "description": "False when session history or index is unavailable. Session rows may be stale or incomplete."
+          },
+          "host": {
+            "$ref": "#/components/schemas/Host"
+          },
+          "gpus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Gpu"
+            }
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            }
+          }
+        }
+      },
+      "GpuList": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "version",
+          "sampled_at_ms",
+          "provider_ok",
+          "gpus"
+        ],
+        "properties": {
+          "api_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "version": {
+            "type": "string",
+            "description": "Pulse application version"
+          },
+          "sampled_at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "UTC Unix time at start of sample, in milliseconds"
+          },
+          "provider_ok": {
+            "type": "boolean",
+            "description": "False when session history or index is unavailable. Session rows may be stale or incomplete."
+          },
+          "gpus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Gpu"
+            }
+          }
+        }
+      },
+      "SessionList": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "version",
+          "sampled_at_ms",
+          "provider_ok",
+          "sessions"
+        ],
+        "properties": {
+          "api_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "version": {
+            "type": "string",
+            "description": "Pulse application version"
+          },
+          "sampled_at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "UTC Unix time at start of sample, in milliseconds"
+          },
+          "provider_ok": {
+            "type": "boolean",
+            "description": "False when session history or index is unavailable. Session rows may be stale or incomplete."
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            }
+          }
+        }
+      },
+      "Host": {
+        "type": "object",
+        "required": [
+          "logical_cpus",
+          "cpu_percent",
+          "memory_used_bytes",
+          "memory_total_bytes"
+        ],
+        "properties": {
+          "logical_cpus": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cpu_percent": {
+            "$ref": "#/components/schemas/Percent"
+          },
+          "memory_used_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "memory_total_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          }
+        }
+      },
+      "Gpu": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "vendor_id",
+          "pci",
+          "physical_count",
+          "partial",
+          "utilization_percent",
+          "dedicated_used_bytes",
+          "dedicated_total_bytes",
+          "reserved_bytes",
+          "shared_used_bytes",
+          "shared_limit_bytes",
+          "temperature_celsius",
+          "power_watts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "Logical adapter LUID, scoped to this system boot and device enumeration. Never use array position as identity."
+          },
+          "name": {
+            "type": "string"
+          },
+          "vendor_id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pci": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{2}:[0-9a-f]{2}\\.[0-7]$",
+            "description": "Hexadecimal PCI bus:device.function, without a segment."
+          },
+          "physical_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "partial": {
+            "type": "boolean",
+            "description": "True when a known measurement gap affects this adapter. Check each nullable measurement as well."
+          },
+          "utilization_percent": {
+            "$ref": "#/components/schemas/Percent"
+          },
+          "dedicated_used_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "dedicated_total_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "reserved_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "shared_used_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "shared_limit_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "temperature_celsius": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "power_watts": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "description": "Only main sessions. Children are attributed to their root, where known.",
+        "required": [
+          "key",
+          "status",
+          "active_agents",
+          "matched_processes",
+          "cpu_percent",
+          "working_set_bytes",
+          "io_bytes_per_second",
+          "gpus"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "Opaque reference for this run only."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "waiting",
+              "completed",
+              "interrupted",
+              "failed",
+              "stale",
+              "unknown"
+            ]
+          },
+          "active_agents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matched_processes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cpu_percent": {
+            "$ref": "#/components/schemas/Percent"
+          },
+          "working_set_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "io_bytes_per_second": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "gpus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionGpu"
+            }
+          }
+        }
+      },
+      "SessionGpu": {
+        "type": "object",
+        "description": "Only adapters observed for matched processes. Utilization is a peak, not a sum.",
+        "required": [
+          "id",
+          "peak_percent",
+          "dedicated_used_bytes",
+          "shared_used_bytes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "peak_percent": {
+            "$ref": "#/components/schemas/Percent"
+          },
+          "dedicated_used_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          },
+          "shared_used_bytes": {
+            "$ref": "#/components/schemas/Bytes"
+          }
+        }
+      },
+      "Bytes": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "Byte count or null if not measured."
+      },
+      "Percent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 100
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e12">
+<title>Pulse · 实时监控</title>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="shell bar">
+  <div class="brand"><img alt="" src="/mark.svg"><span id="brand">Pulse</span></div>
+  <nav aria-label="主视图">
+    <button data-view="threads" class="on"><i data-i="layers"></i>对话监控</button>
+    <button data-view="processes"><i data-i="cpu"></i>进程明细</button>
+  </nav>
+  <div class="controls">
+    <span class="signal" id="signal"><b></b><span>连接中</span></span>
+    <span id="interval">1 s</span><time id="clock">--:--:--</time>
+    <button id="pause" class="icon" aria-label="暂停刷新" title="暂停刷新"><i data-i="pause"></i></button>
+    <button id="info" class="icon" aria-label="监控说明" title="监控说明"><i data-i="info"></i></button>
+  </div>
+</div></header>
+<main class="shell">
+  <div id="warning" role="status" hidden></div>
+  <section class="overview">
+    <div class="heading"><h1>整机负载</h1>
+      <div class="switch" id="charts" role="group" aria-label="显卡曲线"><button class="on" data-plot="usage">GPU</button><button data-plot="memory">显存</button></div>
+      <div class="switch" id="range" role="group" aria-label="趋势时间范围">
+        <button data-range="60" class="on">1 分钟</button><button data-range="300">5 分钟</button><button data-range="600">10 分钟</button>
+      </div>
+    </div>
+    <div id="cards"></div>
+    <div id="devices" role="group" aria-label="选择显卡" hidden></div>
+  </section>
+  <div class="area">
+    <section class="panel data">
+      <div class="toolbar">
+        <div id="filters" class="filters" role="group" aria-label="筛选"></div>
+        <label class="search"><i data-i="search"></i><input id="search" type="search" maxlength="90" placeholder="搜索对话或项目" aria-label="搜索对话或项目" autocomplete="off"><kbd>/</kbd></label>
+      </div>
+      <div class="scroll" id="scroll">
+        <table><thead id="cols"></thead><tbody id="rows"></tbody></table>
+        <div class="empty" id="empty" hidden></div>
+      </div>
+      <div class="foot"><span id="total"></span><span id="note"></span></div>
+    </section>
+    <aside>
+      <section class="panel ringcard">
+        <div class="heading"><h2>资源分布</h2><div class="switch" id="resource" role="group" aria-label="分布指标"><button class="on" data-metric="vram">显存</button><button data-metric="ram">内存</button><button data-metric="cpu">CPU</button></div></div>
+        <div id="ring"></div>
+        <div id="legend"></div>
+      </section>
+      <button id="shared" class="panel shared"></button>
+    </aside>
+  </div>
+</main>
+<dialog id="drawer" aria-labelledby="drawerTitle">
+  <div class="drawerbar"><span id="drawerTitle">对话详情</span><button id="close" class="icon" aria-label="关闭"><i data-i="close"></i></button></div>
+  <div id="body"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

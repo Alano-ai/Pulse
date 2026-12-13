@@ -1,0 +1,41 @@
+name: Windows
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Windows SDK
+        run: |
+          $sdk = Get-ChildItem -Directory 'C:\Program Files (x86)\Windows Kits\10\bin' |
+            Where-Object { Test-Path -LiteralPath "$($_.FullName)\x64\rc.exe" } |
+            Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          if (!$sdk) { throw 'Windows SDK not found' }
+          "$($sdk.FullName)\x64" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          rustup default stable-x86_64-pc-windows-msvc
+          rustup component add rustfmt
+      - name: Check formatting and test Rust
+        run: |
+          cargo fmt --all --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --locked --offline
+      - name: Simulate GPU topologies
+        run: node --test tests/ui.test.cjs
+      - name: Build standalone binary
+        run: cargo build --release --locked --offline
+      - name: Test HTTP contracts and exporter isolation without a user profile
+        env:
+          CODEX_HOME: ${{ runner.temp }}\pulse-empty-profile
+          PULSE_DISABLE_TAGS: '1'
+        run: ./tests/Release.ps1

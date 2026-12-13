@@ -1,0 +1,13 @@
+# Add this job to a Prometheus server on the same Windows machine as Pulse.
+scrape_configs:
+  - job_name: pulse
+    scrape_interval: 5s
+    scrape_timeout: 3s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['127.0.0.1:49731']
+    # For --export-only with PULSE_EXPORT_TOKEN, enable the lines below.
+    # Keep the token file outside this repository.
+    # authorization:
+    #   type: Bearer
+    #   credentials_file: 'C:\ProgramData\Prometheus\pulse-token.txt'
