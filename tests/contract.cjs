@@ -5,7 +5,7 @@ const spec = require('../docs/openapi.json');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const port = Number(process.argv[2] || 49732);
-assert.ok([49731,49732].includes(port));
+assert.ok(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const token = process.env.PULSE_EXPORT_TOKEN;
 const auth = token ? {Authorization: 'Bearer '+token} : {'X-Pulse':'1'};
 function check(value, schema, path) {

@@ -10,7 +10,7 @@ cargo build --release --locked --offline
 .\tests\Release.ps1
 ```
 
-`Release.ps1` starts its own instances on 127.0.0.1:49732 and stops them after testing. Keep the port free. To verify a physical workstation with at least two adapters pass `-MinimumCards 2`. Point `CODEX_HOME` to an empty directory and set `PULSE_DISABLE_TAGS=1` to test without a session profile. Real session data is unnecessary for CI.
+`Release.ps1` selects free loopback ports for its own instances and stops them after testing. To verify a physical workstation with at least two adapters pass `-MinimumCards 2`. Point `CODEX_HOME` to an empty directory and set `PULSE_DISABLE_TAGS=1` to test without a session profile. Real session data is unnecessary for CI.
 
 ## Change boundaries
 

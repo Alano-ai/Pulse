@@ -1,5 +1,5 @@
 # Run on the same Windows host as Pulse. Supply secrets through the environment.
-param([ValidateSet(49731,49732)][int]$Port=49731)
+param([ValidateRange(1024,65535)][int]$Port=49731)
 $ErrorActionPreference = 'Stop'
 $headers = @{'X-Pulse'='1'}
 if ($env:PULSE_EXPORT_TOKEN) { $headers = @{Authorization="Bearer $env:PULSE_EXPORT_TOKEN"} }

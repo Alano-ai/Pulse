@@ -1,5 +1,5 @@
 #Requires -Version 7.4
-# Run a built EXE on the private test port. Do not point at an existing instance.
+# Exercise the built EXE on fresh loopback ports, independent of the desktop.
 param([string]$Exe = "$PSScriptRoot\..\target\release\Pulse.exe", [int]$MinimumCards = 0)
 $ErrorActionPreference = 'Stop'
 $binary = (Resolve-Path -LiteralPath $Exe).Path
@@ -14,21 +14,24 @@ function Invoke-PulseTest([bool]$Protected) {
         $health = 'pulse-export-v1'
         $env:PULSE_EXPORT_TOKEN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
     }
-    $app = Start-Process -FilePath $binary -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    # Windows can reserve the default preview port for a virtual network.
+    $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+    try { $probe.Start(); $port = $probe.LocalEndpoint.Port } finally { $probe.Stop() }
+    $app = Start-Process -FilePath $binary -ArgumentList $arguments -WindowStyle Hidden -PassThru -Environment @{PULSE_PORT="$port"}
     try {
         $ready = $false
         foreach ($i in 1..40) {
             Start-Sleep -Milliseconds 250
-            if ($app.HasExited) { throw "Pulse exited with code $($app.ExitCode). Check port 49732." }
-            try { $ready = (Invoke-RestMethod -Uri 'http://127.0.0.1:49732/health' -TimeoutSec 2) -eq $health }
+            if ($app.HasExited) { throw "Pulse exited with code $($app.ExitCode) on port $port" }
+            try { $ready = (Invoke-RestMethod -Uri "http://127.0.0.1:$port/health" -TimeoutSec 2) -eq $health }
             catch { continue }
             if ($ready) { break }
         }
-        if (!$ready -or $app.HasExited) { throw 'Wrong service or timeout on port 49732' }
-        if (!$Protected) { & "$PSScriptRoot\Check.ps1" -Port 49732 -MinimumCards $MinimumCards }
+        if (!$ready -or $app.HasExited) { throw "Wrong service or timeout on port $port" }
+        if (!$Protected) { & "$PSScriptRoot\Check.ps1" -Port $port -MinimumCards $MinimumCards }
         else { Start-Sleep -Milliseconds 2000 }
         if ($app.HasExited) { throw 'Pulse exited before contract check' }
-        & node "$PSScriptRoot\contract.cjs" 49732
+        & node "$PSScriptRoot\contract.cjs" $port
         if ($LASTEXITCODE -ne 0) { throw 'API contract check failed' }
         $app.Refresh()
         Write-Output ('Working set {0:N1} MiB | private {1:N1} MiB' -f ($app.WorkingSet64 / 1MB), ($app.PrivateMemorySize64 / 1MB))

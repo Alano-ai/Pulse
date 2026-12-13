@@ -1,5 +1,5 @@
 # Requires PowerShell 7. Reads only. Run against an existing Pulse instance.
-param([ValidateSet(49731,49732)][int] $Port=49731, [int] $MinimumCards=0)
+param([ValidateRange(1024,65535)][int] $Port=49731, [int] $MinimumCards=0)
 $ErrorActionPreference='Stop'
 $base="http://127.0.0.1:$Port"
 function Get-PulseSample([string] $Suffix='') {

@@ -108,7 +108,7 @@ cargo build --release --locked --offline
 .\tests\Check.ps1 -MinimumCards 2
 ```
 
-`--serve` 启动看板服务但不打开浏览器，`--preview` 使用测试端口 49732。默认端口为 49731。完整检查需要 Node.js 和 PowerShell 7.4 以上版本。
+`--serve` 启动看板服务但不打开浏览器，`--preview` 使用测试端口 49732。默认端口为 49731。如果端口被占用，启动前可用环境变量 `PULSE_PORT` 指定 1024–65535 范围内的可用端口。服务始终只监听 127.0.0.1。完整检查需要 Node.js 和 PowerShell 7.4 以上版本。
 
 ```powershell
 node --test tests/ui.test.cjs

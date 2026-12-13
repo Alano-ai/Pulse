@@ -68,15 +68,34 @@ fn now() -> u64 {
         .as_millis() as u64
 }
 
+fn local_port(configured: Option<&str>, preview: bool) -> Option<u16> {
+    match configured {
+        None => Some(if preview { 49732 } else { 49731 }),
+        Some(s) => s.parse::<u16>().ok().filter(|p| *p >= 1024),
+    }
+}
+
+#[test]
+fn ports_are_local_and_explicit() {
+    assert_eq!(local_port(None, false), Some(49731));
+    assert_eq!(local_port(None, true), Some(49732));
+    assert_eq!(local_port(Some("18080"), true), Some(18080));
+    for invalid in ["", "0", "443", "65536", "0.0.0.0:8000"] {
+        assert_eq!(local_port(Some(invalid), false), None);
+    }
+}
+
 fn main() {
     let export_only = std::env::args_os().any(|s| s == "--export-only");
     let headless = export_only || std::env::args_os().any(|s| s == "--serve");
     let mode = web::Mode::new(export_only).unwrap_or_else(|| std::process::exit(2));
-    let port = if std::env::args_os().any(|s| s == "--preview") {
-        49732
-    } else {
-        49731
-    };
+    let configured = std::env::var_os("PULSE_PORT");
+    let preview = std::env::args_os().any(|s| s == "--preview");
+    let port = local_port(
+        configured.as_deref().map(|s| s.to_str().unwrap_or("")),
+        preview,
+    )
+    .unwrap_or_else(|| std::process::exit(2));
     let origin = format!("http://127.0.0.1:{port}");
     let name = std::env::var("PULSE_NAME")
         .ok()
